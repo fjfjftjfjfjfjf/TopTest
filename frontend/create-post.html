@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TopTest — Создание поста</title>
+  <link rel="stylesheet" href="/frontend/theme.css">
+  <link rel="stylesheet" href="/frontend/create-post.css">
+  <script defer src="/frontend/session.js"></script>
+  <script defer src="/frontend/create-post.js"></script>
+</head>
+<body>
+  <header class="page-header">
+    <div><p class="brand">TopTest</p><h1 class="page-name">Создание поста</h1></div>
+    <a class="back-button button" href="/blog">Назад</a>
+  </header>
+  <main class="create-layout">
+    <form id="create-form" enctype="multipart/form-data" novalidate>
+      <div class="upload-field">
+        <input type="file" id="image" name="image" class="visually-hidden" accept=".png,.jpg,.jpeg,image/png,image/jpeg" aria-label="Фото поста (необязательно)" aria-describedby="image-error">
+        <label class="upload-zone panel" id="drop-zone" for="image">
+          <span id="upload-placeholder">
+            <span class="upload-title">НЕТ ФОТО</span>
+            <span class="upload-hint">Перетащите фото сюда или нажмите для выбора</span>
+            <span class="upload-formats">png, jpg, jpeg</span>
+          </span>
+          <span class="upload-limit">до 2Mb</span>
+          <img id="image-preview" alt="Предпросмотр фотографии" hidden>
+        </label>
+        <button id="remove-image" type="button" class="remove-image" hidden>Удалить фото</button>
+        <p id="image-error" class="error message" aria-live="polite" hidden></p>
+      </div>
+      <div class="post-field title-field">
+        <label for="title">Title</label>
+        <textarea id="title" name="title" rows="2" required aria-describedby="title-error title-count"></textarea>
+        <div class="field-footer"><span class="error" id="title-error" aria-live="polite"></span><span id="title-count" class="counter">0/40</span></div>
+      </div>
+      <div class="post-field description-field">
+        <label for="description">Description</label>
+        <textarea id="description" name="description" rows="2" required aria-describedby="description-error description-count"></textarea>
+        <div class="field-footer"><span class="error" id="description-error" aria-live="polite"></span><span id="description-count" class="counter">0/100</span></div>
+      </div>
+      <div class="post-field content-field">
+        <label for="content">Content</label>
+        <textarea id="content" name="content" rows="5" required aria-describedby="content-error content-count"></textarea>
+        <div class="field-footer"><span class="error" id="content-error" aria-live="polite"></span><span id="content-count" class="counter">0/1000</span></div>
+      </div>
+      <button type="submit" id="save-button" class="save-button">Save</button>
+      <p id="save-message" class="error message" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+</body>
+</html>

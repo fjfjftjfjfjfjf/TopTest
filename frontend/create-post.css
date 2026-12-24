@@ -1,0 +1,64 @@
+.create-layout {
+  width:min(calc(924 * var(--u)),calc(100% - 32px));
+  margin:calc(10 * var(--u)) auto calc(40 * var(--u));
+  position:relative; left:calc(-17 * var(--u));
+  font-family:var(--mono);
+}
+.upload-field { position:relative; margin-bottom:calc(26 * var(--u)); }
+.upload-zone {
+  position:relative; display:grid; place-items:center; text-align:center;
+  height:calc(250 * var(--u)); overflow:hidden; padding:calc(24 * var(--u));
+}
+#upload-placeholder { display:flex; flex-direction:column; gap:calc(14 * var(--u)); }
+.upload-title { font-size:calc(32 * var(--u)); line-height:1.2; }
+.upload-hint, .upload-formats, .upload-limit { font-size:calc(22 * var(--u)); line-height:1.3; }
+.upload-limit { position:absolute; bottom:calc(4 * var(--u)); right:calc(15 * var(--u)); }
+#image-preview { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:var(--panel); }
+#image:focus-visible + .upload-zone, .upload-zone.dragging { outline:2px solid #fff; outline-offset:3px; }
+.remove-image {
+  position:absolute; top:8px; right:8px; border:1px solid #D9CACA; border-radius:8px;
+  background:var(--field); color:#fff; font:700 calc(18 * var(--u))/1.2 var(--sans); padding:6px 8px;
+}
+#image-error { margin-top:5px; font-size:calc(18 * var(--u)); }
+.post-field label { display:block; font-size:calc(24 * var(--u)); line-height:calc(31 * var(--u)); }
+.post-field textarea {
+  display:block; resize:none; width:100%; background:var(--field); color:#fff;
+  border:1px solid #d6caca; border-radius:calc(12 * var(--u));
+  font:400 calc(20 * var(--u))/1.2 var(--mono); padding:calc(12 * var(--u)) calc(13 * var(--u));
+}
+.title-field textarea { height:calc(72 * var(--u)); }
+.description-field textarea { height:calc(110 * var(--u)); }
+.content-field textarea { height:calc(172 * var(--u)); }
+.field-footer {
+  display:flex; justify-content:space-between; align-items:flex-start; gap:8px;
+  font-size:calc(18 * var(--u)); line-height:1.2; min-height:calc(33 * var(--u)); padding-top:calc(4 * var(--u));
+}
+.counter { margin-left:auto; flex:none; }
+.description-field .field-footer { min-height:calc(34 * var(--u)); }
+.save-button {
+  display:block; margin:0 auto; width:min(calc(567 * var(--u)),100%); height:calc(54 * var(--u));
+  border:1px solid #e0d7d7; border-radius:calc(10 * var(--u)); color:#fff;
+  background:var(--field); font:700 calc(32 * var(--u))/1 var(--sans);
+}
+#save-message { padding-top:calc(8 * var(--u)); font-size:calc(18 * var(--u)); }
+@media(max-width:600px) {
+  .create-layout { width:calc(100% - 48px); left:0; margin-top:50px; }
+  .upload-field { margin-bottom:16px; }
+  .upload-zone { height:107px; padding:10px 6px; border-radius:12px; }
+  #upload-placeholder { gap:3px; }
+  .upload-title { font-size:14px; }
+  .upload-hint, .upload-formats { font-size:10px; }
+  .upload-limit { font-size:10px; bottom:5px; right:10px; }
+  .remove-image { font-size:12px; }
+  #image-error { font-size:11px; }
+  .post-field label { font-size:14px; line-height:20px; }
+  .post-field textarea { font-size:14px; padding:8px 10px; border-radius:12px; }
+  .title-field textarea { height:46px; }
+  .description-field textarea { height:72px; }
+  .content-field textarea { height:111px; }
+  .field-footer { min-height:23px; font-size:11px; padding-top:4px; }
+  .description-field .field-footer { min-height:27px; }
+  .content-field .field-footer { min-height:58px; }
+  .save-button { width:min(232px,100%); height:38px; border-radius:11px; font-size:15px; }
+  #save-message { font-size:11px; }
+}

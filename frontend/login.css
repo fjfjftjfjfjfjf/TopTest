@@ -1,0 +1,39 @@
+.login-layout {
+  width:min(calc(486 * var(--u)), calc(100% - 32px));
+  margin:0 auto; padding-top:calc(200 * var(--u)); padding-bottom:40px;
+}
+.login-heading { text-align:center; margin:0 0 calc(12 * var(--u)); transform:translateX(calc(-11 * var(--u))); }
+.login-heading h1 { font-size:calc(64 * var(--u)); line-height:calc(75 * var(--u)); margin:0; }
+.login-heading p { font-family:Arial,sans-serif; font-weight:400; color:#C2B3B3; font-size:calc(25 * var(--u)); line-height:calc(29 * var(--u)); margin:0; }
+.login-field { margin:0; }
+.login-field label { display:block; font-family:Arial,sans-serif; font-weight:400; font-size:calc(24 * var(--u)); line-height:calc(32 * var(--u)); color:#D9CBCB; }
+.login-field input {
+  display:block; width:100%; height:calc(46 * var(--u)); border:1px solid #b1a6a6;
+  border-radius:calc(4 * var(--u)); background:var(--light); color:#000;
+  box-shadow:inset 0 2px 3px #b4b4b4; padding:0 calc(12 * var(--u));
+  font-size:calc(28 * var(--u)); color-scheme:light;
+}
+.login-error { font:700 calc(18 * var(--u))/1.2 var(--mono); min-height:calc(43 * var(--u)); padding-top:calc(7 * var(--u)); margin:0; }
+.login-actions { text-align:center; margin-top:calc(12 * var(--u)); }
+.light-button {
+  display:flex; align-items:center; justify-content:center; margin:0 auto;
+  border:1px solid #B9B0B0; border-radius:calc(12 * var(--u)); background:var(--light);
+  color:#000; font-size:calc(36 * var(--u)); text-decoration:none;
+}
+.login-button { width:min(100%,calc(382 * var(--u))); height:calc(62 * var(--u)); }
+#login-message { font-size:calc(20 * var(--u)); line-height:1.2; min-height:calc(48 * var(--u)); padding:calc(7 * var(--u)) 0; }
+.registration-link { width:min(100%,calc(314 * var(--u))); height:calc(66 * var(--u)); font-size:calc(32 * var(--u)); }
+@media(max-width:600px) {
+  .login-layout { width:min(334px,calc(100% - 32px)); padding-top:76px; }
+  .login-heading { transform:translateX(-4px); margin-bottom:39px; }
+  .login-heading h1 { font-size:25px; line-height:32px; }
+  .login-heading p { font-size:14px; line-height:19px; }
+  .login-field label { font-size:14px; line-height:21px; }
+  .login-field input { height:36px; border-radius:4px; padding:0 9px; font-size:16px; }
+  .login-error { font-size:10px; min-height:30px; padding-top:4px; }
+  .login-actions { margin-top:45px; }
+  .light-button { border-radius:12px; font-size:20px; }
+  .login-button { width:208px; height:35px; }
+  #login-message { font-size:12px; min-height:35px; padding-top:4px; }
+  .registration-link { width:200px; height:35px; }
+}

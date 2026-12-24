@@ -1,0 +1,18 @@
+.detail { width:min(calc(700 * var(--u)),calc(100% - 28px)); margin:calc(-40 * var(--u)) auto calc(50 * var(--u)); }
+.detail-card {
+  min-height:calc(934 * var(--u)); padding:calc(73 * var(--u)) calc(58 * var(--u)) calc(35 * var(--u));
+}
+.detail-card .post-title { min-height:calc(54 * var(--u)); padding:calc(10 * var(--u)); font-size:calc(23 * var(--u)); line-height:1.25; }
+.detail-card .photo { margin-top:calc(5 * var(--u)); height:calc(273 * var(--u)); }
+.detail-card .post-date { margin-top:calc(8 * var(--u)); }
+.post-content { margin:calc(12 * var(--u)) 0 0; font-size:calc(24 * var(--u)); line-height:1.45; white-space:pre-wrap; overflow-wrap:anywhere; }
+#post-status:not([hidden]) { margin-top:calc(100 * var(--u)); font-size:calc(24 * var(--u)); }
+@media(max-width:600px) {
+  .detail { width:calc(100% - 30px); margin:30px 18px 30px 13px; }
+  .detail-card { min-height:584px; padding:9px 8px 20px; }
+  .detail-card .post-title { min-height:44px; padding:8px; font-size:14px; }
+  .detail-card .photo { height:106px; margin-top:6px; }
+  .detail-card .post-date { margin-top:3px; }
+  .post-content { font-size:14px; margin-top:17px; }
+  #post-status:not([hidden]) { font-size:16px; margin-top:30px; }
+}
