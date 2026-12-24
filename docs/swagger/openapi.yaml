@@ -337,7 +337,8 @@ components:
           type: string
           minLength: 3
           maxLength: 20
-          description: Уникальный логин. Для входа ТЗ допускает только латиницу и цифры; отдельное требование к алфавиту при регистрации не сформулировано.
+          pattern: '^[A-Za-z0-9]{3,20}$'
+          description: Уникальный логин. Только латинские буквы и цифры.
           example: demo60
         phone:
           type: string
@@ -357,8 +358,8 @@ components:
           minLength: 8
           maxLength: 12
           writeOnly: true
-          pattern: '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9\s]).{8,12}$'
-          description: 8–12 символов, латинские буквы в разных регистрах, цифра и спецсимвол. Точный набор спецсимволов ТЗ не определяет.
+          pattern: '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[\x21-\x2F\x3A-\x40\x5B-\x60\x7B-\x7E]).{8,12}$'
+          description: От 8 до 12 символов, латинские буквы в разных регистрах, цифра и специальный символ ASCII.
           example: DemoPass1!
     RegistrationResponse:
       type: object
