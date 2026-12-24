@@ -15,6 +15,16 @@ ROOT = Path(__file__).resolve().parent.parent
 
 SPEC = ROOT / "docs" / "swagger" / "openapi.yaml"
 
+# Страницы и ресурсы Frontend. Разрешены только перечисленные маршруты.
+FRONTEND = ROOT / "frontend"
+FRONTEND_FILES = {
+    "/registration": ("registration.html", "text/html; charset=utf-8"),
+    "/registration/": ("registration.html", "text/html; charset=utf-8"),
+    "/frontend/registration.css": ("registration.css", "text/css; charset=utf-8"),
+    "/frontend/registration.js": ("registration.js", "text/javascript; charset=utf-8"),
+}
+
+
 
 # Страница Swagger UI
 
@@ -102,6 +112,14 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
 
         path = self.path.split("?", 1)[0]
+
+        # Страницы и статические файлы Frontend
+        if path in FRONTEND_FILES:
+            filename, mime = FRONTEND_FILES[path]
+            file = FRONTEND / filename
+            if not file.is_file():
+                return self.send_error(404)
+            return self.send_data(file.read_bytes(), mime)
 
         # Swagger UI
 
@@ -216,6 +234,9 @@ if __name__ == "__main__":
         print()
         print("Главная страница:")
         print("http://127.0.0.1:8000/")
+        print()
+        print("Регистрация:")
+        print("http://127.0.0.1:8000/registration")
         print()
         print("Swagger UI:")
         print("http://127.0.0.1:8000/docs")
