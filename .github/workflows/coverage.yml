@@ -1,0 +1,72 @@
+name: TopTest coverage
+
+on:
+  push:
+    branches: [develop]
+    paths:
+      - "backend/**"
+      - "tests/**"
+      - "docs/swagger/**"
+      - ".github/workflows/coverage.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  coverage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Получение исходного кода
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Настройка Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - name: Проверка файлов проекта
+        run: |
+          for file in tests/test_toptest.py tests/test_server.py docs/swagger/openapi.yaml; do
+            if [[ ! -s "$file" ]]; then
+              echo "::error::Отсутствует или пуст файл $file"
+              exit 1
+            fi
+          done
+
+      - name: Подготовка coverage.py на сервере GitHub
+        run: python -m pip install "coverage>=7.11,<8"
+
+      - name: Запуск автоматических тестов
+        run: python -m coverage run --source=backend -m unittest discover -s tests -v
+
+      - name: Формирование отчёта о покрытии
+        shell: bash
+        run: |
+          python -m coverage html -d htmlcov --title="TopTest — покрытие серверной части"
+          echo '## TopTest · Покрытие серверной части' >> "$GITHUB_STEP_SUMMARY"
+          echo >> "$GITHUB_STEP_SUMMARY"
+          python -m coverage report --format=markdown --precision=1 | tee -a "$GITHUB_STEP_SUMMARY"
+          python -m coverage report -m
+
+      - name: Создание скриншота HTML-отчёта для Jira
+        shell: bash
+        run: |
+          timeout 45s google-chrome --headless --disable-gpu --hide-scrollbars \
+            --user-data-dir="$RUNNER_TEMP/chrome-coverage" --window-size=1440,960 \
+            --screenshot="$GITHUB_WORKSPACE/TopTest-coverage.png" \
+            "file://$GITHUB_WORKSPACE/htmlcov/index.html"
+          test -s TopTest-coverage.png
+
+      - name: Сохранение отчёта и скриншота
+        if: ${{ !cancelled() && hashFiles('htmlcov/index.html') != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: TopTest-coverage
+          path: |
+            htmlcov/
+            TopTest-coverage.png
+          if-no-files-found: error
