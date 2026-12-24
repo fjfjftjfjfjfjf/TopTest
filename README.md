@@ -118,7 +118,9 @@ Swagger UI передаст токен в заголовке `X-Auth-Token` пр
 py -m unittest discover -s tests -v
 ```
 
-Для просмотра уже сформированного отчёта откройте [запуск TopTest coverage №9](https://github.com/fjfjftjfjfjfjf/TopTest/actions/runs/51639242058). В разделе **Artifacts** скачайте **TopTest-coverage**, распакуйте архив и откройте `htmlcov/index.html`. Для скачивания может понадобиться вход в GitHub. Если срок хранения артефакта истёк, сформируйте HTML локально.
+На коммите `89f0d67` прошли 37 из 37 модульных тестов. Общее покрытие исполняемых строк серверной части составило **90,8 %** (374 из 412, в HTML округлено до 91 %). В `backend/server.py` покрыты все 97 исполняемых строк.
+
+Чтобы посмотреть отчёт, откройте [запуск TopTest coverage №13](https://github.com/fjfjftjfjfjfjf/TopTest/actions/runs/51666767465). В разделе **Artifacts** скачайте **TopTest-coverage**, распакуйте архив и откройте `htmlcov/index.html`. Для скачивания может понадобиться вход в GitHub. Если срок хранения артефакта истёк, сформируйте HTML локально.
 
 ```powershell
 py -m pip install "coverage>=7.11,<8"
