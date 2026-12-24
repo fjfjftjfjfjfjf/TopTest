@@ -136,7 +136,7 @@ def validate(d, image):
 
     # Проверка пароля
 
-    pattern = r"(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9\s]).{8,12}"
+    pattern = r"(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[\x21-\x2F\x3A-\x40\x5B-\x60\x7B-\x7E]).{8,12}"
 
     if d["password"].strip() and not re.fullmatch(
         pattern, d["password"]
