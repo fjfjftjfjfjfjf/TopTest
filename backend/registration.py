@@ -94,6 +94,15 @@ def validate(d, image):
                 "Значение не должно быть менее 3 и более 20 символов"
             ))
 
+    # С таким же логином пользователь должен суметь войти через /api/login.
+    username = d["username"]
+    if username.strip() and 3 <= len(username) <= 20:
+        if not re.fullmatch(r"[a-zA-Z0-9]+", username):
+            errors.append(issue(
+                "username",
+                "Неправильный логин. Может состоять только из латинских букв и цифр, без спецсимволов"
+            ))
+
     # Проверка телефона
 
     if d["phone"].strip() and not re.fullmatch(

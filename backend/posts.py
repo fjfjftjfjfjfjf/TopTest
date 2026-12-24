@@ -235,39 +235,44 @@ def create_post(req):
     })
 
 
-# Отображение загруженной фотографии поста
+# У аватаров нет расширения. Определяем тип файла по его содержимому.
+
+def image_content_type(raw):
+    if raw.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if raw.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if raw.startswith((b"GIF87a", b"GIF89a")):
+        return "image/gif"
+    if raw.startswith(b"RIFF") and raw[8:12] == b"WEBP":
+        return "image/webp"
+    return "application/octet-stream"
+
+
+# Выдача аватаров и фотографий постов
 
 def show_photo(req):
-
-    if not re.fullmatch(
-        r"/uploads/[0-9a-f]{32}\.(png|jpe?g)",
-        req.path
-    ):
+    path = req.path.partition("?")[0]
+    match = re.fullmatch(r"/uploads/([0-9a-f]{32}(?:\.(?:png|jpe?g))?)", path)
+    if not match:
         return req.send_error(404)
 
-    file = UPLOADS / req.path.split("/")[-1]
-
-    if not file.is_file():
+    file = UPLOADS / match.group(1)
+    if file.is_symlink() or not file.is_file():
         return req.send_error(404)
 
-    raw = file.read_bytes()
+    try:
+        raw = file.read_bytes()
+    except OSError:
+        return req.send_error(404)
 
+    mime = image_content_type(raw)
     req.send_response(200)
-
-    req.send_header(
-        "Content-Type",
-        "image/png" if file.suffix == ".png" else "image/jpeg"
-    )
-
-    req.send_header(
-        "X-Content-Type-Options",
-        "nosniff"
-    )
-
-    req.send_header(
-        "Content-Length",
-        str(len(raw))
-    )
-
+    req.send_header("Content-Type", mime)
+    req.send_header("X-Content-Type-Options", "nosniff")
+    if mime == "application/octet-stream":
+        # Не показываем содержимое неизвестного формата как веб-страницу.
+        req.send_header("Content-Disposition", "attachment")
+    req.send_header("Content-Length", str(len(raw)))
     req.end_headers()
     req.wfile.write(raw)
