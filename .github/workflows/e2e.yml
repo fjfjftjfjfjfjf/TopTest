@@ -1,0 +1,134 @@
+name: TopTest E2E and Allure
+
+on:
+  push:
+    branches: [develop]
+    paths:
+      - "backend/**"
+      - "frontend/**"
+      - "tests/e2e/**"
+      - ".github/workflows/e2e.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: toptest-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: E2E · Chromium
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Получение исходного кода
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Настройка Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Установка зависимостей E2E
+        run: python -m pip install -r tests/e2e/requirements.txt
+
+      - name: Установка Chromium и системных библиотек
+        run: python -m playwright install --with-deps chromium
+
+      - name: Java для Allure
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Установка Allure Commandline
+        shell: bash
+        run: |
+          npm install --prefix "$RUNNER_TEMP/allure-cli" allure-commandline@2
+          echo "$RUNNER_TEMP/allure-cli/node_modules/.bin" >> "$GITHUB_PATH"
+
+      - name: Запуск сквозного тестирования
+        run: python -m pytest tests/e2e -v --alluredir=allure-results --clean-alluredir
+
+      - name: Формирование настоящего отчёта Allure
+        if: ${{ !cancelled() && hashFiles('allure-results/*-result.json') != '' }}
+        shell: bash
+        run: |
+          python tests/e2e/report_metadata.py
+          allure generate allure-results --clean --single-file -o allure-report
+          test -s allure-report/index.html
+          cp run.txt allure-report/run.txt
+
+      - name: Скриншот отчёта Allure для Jira
+        if: ${{ !cancelled() && hashFiles('allure-report/index.html') != '' }}
+        continue-on-error: true
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              browser = p.chromium.launch(headless=True)
+              page = browser.new_page(viewport={"width": 1440, "height": 1024})
+              page.goto(Path("allure-report/index.html").resolve().as_uri())
+              page.wait_for_function(
+                  "() => /test cases?/i.test(document.body.innerText)", timeout=15000
+              )
+              page.screenshot(path="TopTest-allure.png", full_page=True)
+              browser.close()
+          PY
+
+      - name: Сохранение отчёта, результатов и скриншота
+        if: ${{ !cancelled() && hashFiles('allure-report/index.html') != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: TopTest-allure
+          path: |
+            allure-report/
+            allure-results/
+            TopTest-allure.png
+          if-no-files-found: error
+
+  publish:
+    name: Сохранение Allure в репозитории develop
+    needs: e2e
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Получение проверенного коммита
+        uses: actions/checkout@v7
+
+      - name: Получение сгенерированного отчёта
+        uses: actions/download-artifact@v8
+        with:
+          name: TopTest-allure
+          path: .report-download
+
+      - name: Добавление HTML и информации о запуске в Git
+        shell: bash
+        run: |
+          test -s .report-download/allure-report/index.html
+          test -s .report-download/allure-report/run.txt
+          git fetch origin develop
+          if [[ "$(git rev-parse origin/develop)" != "$GITHUB_SHA" ]]; then
+            echo "::warning::В develop уже есть более свежий коммит. Запустите E2E на новой версии."
+            exit 1
+          fi
+          mkdir -p docs/reports/allure
+          cp .report-download/allure-report/index.html docs/reports/allure/index.html
+          cp .report-download/allure-report/run.txt docs/reports/allure/run.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/reports/allure/index.html docs/reports/allure/run.txt
+          if git diff --cached --quiet; then
+            echo "Отчёт уже сохранён."
+          else
+            git commit -m "docs: сохранить отчёт Allure E2E [skip ci]"
+            git push origin HEAD:develop
+          fi

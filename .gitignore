@@ -221,3 +221,20 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+# TopTest — локальная база данных
+backend/toptest.db
+backend/toptest.db-*
+
+# Загруженные изображения пользователей
+backend/uploads/
+
+# Временные файлы Python
+__pycache__/
+*.pyc
+
+# Тестовые изображения
+test.jpg
+
+# Локальные настройки
+.env
+.vscode/

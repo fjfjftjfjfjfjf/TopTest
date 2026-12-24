@@ -1,0 +1,565 @@
+openapi: 3.0.3
+info:
+  title: TopTest — API ленты размещения постов
+  version: 1.0.0
+  description: |
+    Спецификация пяти методов API на основании продуктовых требований TopTest.
+    Роль пользователя: R_USER. Регистрация и вход доступны без токена.
+    Для работы с блогом передаётся токен, полученный при входе, в X-Auth-Token.
+
+    Технические допущения (в ТЗ не определены явно):
+    * Код успешного HTTP-ответа — 200.
+    * Регистрация и создание поста используют multipart/form-data, вход — application/json.
+    * Если изображение поста отсутствует, mainImage имеет значение null.
+    * Для списка постов используется та же проверка токена и ошибка 403, что и для остальных защищённых методов.
+servers:
+  - url: /
+    description: Локальный сервер TopTest
+tags:
+  - name: Пользователи
+    description: Регистрация и авторизация
+  - name: Блог
+    description: Создание и просмотр постов
+paths:
+  /api/registration:
+    post:
+      tags: [Пользователи]
+      summary: Регистрация пользователя
+      operationId: registerUser
+      description: |
+        Создаёт аккаунт, проверяет обязательные поля, длину, дату рождения, пароль,
+        уникальность логина и телефона. Аватар необязателен. Пользователю присваивается id,
+        по умолчанию status = active.
+      security: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RegistrationRequest'
+      responses:
+        '200':
+          description: Аккаунт успешно создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistrationResponse'
+              example:
+                item:
+                  id: 1
+                  username: demo60
+                  status: active
+        '400':
+          description: Ошибка валидации при создании аккаунта
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistrationError'
+              examples:
+                missingField:
+                  summary: Не заполнено обязательное поле (код 1)
+                  value:
+                    error: validation unsuccessful
+                    code: 400
+                    message:
+                      - message: Это значение не должно быть пустым
+                        path: firstName
+                        code: '1'
+                duplicateLogin:
+                  summary: Неуникальный логин (код 2)
+                  value:
+                    error: validation unsuccessful
+                    code: 400
+                    message:
+                      - message: 'Предоставленное имя пользователя "demo60" не является уникальным'
+                        path: username
+                        code: '2'
+                emptyForm:
+                  summary: Не заполнено ни одно поле (код 3)
+                  value:
+                    error: validation unsuccessful
+                    code: 400
+                    message:
+                      - message: Это значение не должно быть пустым
+                        path: username
+                        code: '3'
+  /api/login:
+    post:
+      tags: [Пользователи]
+      summary: Авторизация пользователя
+      operationId: loginUser
+      description: |
+        Проверяет логин и пароль. Возвращает id, username, token и roles.
+        На клиенте ФЛК выполняется только после нажатия Login. При ошибке ФЛК
+        запрос не отправляется. Для HTTP 401 клиент показывает «Проверьте логин и пароль»,
+        для других серверных ошибок — «Ошибка. Попробуйте еще раз позже».
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            example:
+              username: demo60
+              password: DemoPass1!
+      responses:
+        '200':
+          description: Авторизация выполнена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+              example:
+                id: 1
+                username: demo60
+                token: example-token
+                roles: [R_USER]
+        '400':
+          description: Не передано одно или оба обязательных поля
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MissingCredentialsError'
+              examples:
+                missingPassword:
+                  summary: Не передан пароль
+                  value:
+                    error: critical
+                    code: 400
+                    message: 'The key "password" must be provided.'
+                missingUsername:
+                  summary: Не передан логин
+                  value:
+                    error: critical
+                    code: 400
+                    message: 'The key "username" must be provided.'
+        '401':
+          description: Неверный логин и/или пароль
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvalidCredentialsError'
+              example:
+                error: Invalid credentials.
+                code: 401
+                message: ''
+  /api/createPost:
+    post:
+      tags: [Блог]
+      summary: Создание нового поста
+      operationId: createPost
+      description: |
+        Публикует пост авторизованного пользователя. Title, Description и Content обязательны.
+        Фото необязательно: PNG, JPG, JPEG, до 2 МБ.
+        Выбор файла с устройства и drag&drop относятся к интерфейсу.
+        При успешном сохранении клиент переходит на /posts/{number}.
+      security:
+        - AuthToken: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CreatePostRequest'
+            encoding:
+              image:
+                contentType: image/png, image/jpeg
+      responses:
+        '200':
+          description: Пост успешно создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreatePostResponse'
+              examples:
+                withImage:
+                  summary: Пост с фотографией
+                  value:
+                    item:
+                      id: 10
+                      title: Первый пост
+                      description: Описание первого поста
+                      content: Текст публикации.
+                      authorId: 1
+                      mainImage:
+                        id: 5
+                        cdnUrl: /uploads/0123456789abcdef0123456789abcdef.jpg
+                      createdAt: '2026-12-20T12:00:00Z'
+                withoutImage:
+                  summary: Пост без фотографии
+                  value:
+                    item:
+                      id: 11
+                      title: Пост без фото
+                      description: Краткое описание
+                      content: Текст публикации без фотографии.
+                      authorId: 1
+                      mainImage: null
+                      createdAt: '2026-12-20T12:10:00Z'
+        '400':
+          description: Ошибка проверки полей или изображения
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreatePostError'
+              example:
+                message: Невозможно создать пост, заполните поля
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/posts:
+    get:
+      tags: [Блог]
+      summary: Получение списка постов
+      operationId: getPosts
+      description: |
+        Возвращает массив постов. В начале списка располагаются последние созданные посты
+        (сортировка по createdAt по убыванию). Если фото отсутствует, клиент показывает заглушку.
+      security:
+        - AuthToken: []
+      responses:
+        '200':
+          description: Список получен
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Post'
+              examples:
+                postList:
+                  summary: Список от новых постов к старым
+                  value:
+                    - id: 11
+                      title: Пост без фото
+                      description: Краткое описание
+                      content: Текст публикации без фотографии.
+                      authorId: 1
+                      mainImage: null
+                      createdAt: '2026-12-20T12:10:00Z'
+                    - id: 10
+                      title: Первый пост
+                      description: Описание первого поста
+                      content: Текст публикации.
+                      authorId: 1
+                      mainImage:
+                        id: 5
+                        cdnUrl: /uploads/0123456789abcdef0123456789abcdef.jpg
+                      createdAt: '2026-12-20T12:00:00Z'
+                emptyList:
+                  summary: Нет постов
+                  value: []
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/posts/{post_id}:
+    get:
+      tags: [Блог]
+      summary: Получение отдельного поста
+      operationId: getPostById
+      description: Возвращает пост по уникальному целочисленному идентификатору.
+      security:
+        - AuthToken: []
+      parameters:
+        - name: post_id
+          in: path
+          required: true
+          description: Уникальный идентификатор поста
+          schema:
+            type: integer
+          example: 2
+      responses:
+        '200':
+          description: Пост получен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+              example:
+                id: 10
+                title: Первый пост
+                description: Описание первого поста
+                content: Текст публикации.
+                authorId: 1
+                mainImage:
+                  id: 5
+                  cdnUrl: /uploads/0123456789abcdef0123456789abcdef.jpg
+                createdAt: '2026-12-20T12:00:00Z'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: Запрошенный пост не существует
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostNotFoundError'
+              example:
+                error: critical
+                code: 404
+                message: Такого поста не существует
+components:
+  securitySchemes:
+    AuthToken:
+      type: apiKey
+      in: header
+      name: X-Auth-Token
+      description: Передайте токен из успешного ответа POST /api/login без префикса Bearer.
+  responses:
+    Forbidden:
+      description: Отсутствует или невалиден токен
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ForbiddenError'
+          example:
+            error: Необходимо авторизоваться
+            code: 403
+            message: No API token provided or is not valid
+  schemas:
+    RegistrationRequest:
+      type: object
+      required: [firstName, lastName, username, phone, birthDay, password]
+      properties:
+        image:
+          type: string
+          format: binary
+          description: Необязательный файл аватара. Ограничения формата и размера аватара в ТЗ не заданы.
+        firstName:
+          type: string
+          minLength: 3
+          maxLength: 20
+          example: Иван
+        lastName:
+          type: string
+          minLength: 3
+          maxLength: 20
+          example: Иванов
+        username:
+          type: string
+          minLength: 3
+          maxLength: 20
+          pattern: '^[A-Za-z0-9]{3,20}$'
+          description: Уникальный логин. Только латинские буквы и цифры.
+          example: demo60
+        phone:
+          type: string
+          minLength: 12
+          maxLength: 12
+          pattern: '^\+[0-9]{11}$'
+          description: Уникальный телефон из 12 символов, включая + в начале.
+          example: '+79990000060'
+        birthDay:
+          type: string
+          format: date
+          description: Дата в формате YYYY-MM-DD. Возраст от 18 до 100 лет включительно на дату регистрации.
+          example: '1998-04-15'
+        password:
+          type: string
+          format: password
+          minLength: 8
+          maxLength: 12
+          writeOnly: true
+          pattern: '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[\x21-\x2F\x3A-\x40\x5B-\x60\x7B-\x7E]).{8,12}$'
+          description: От 8 до 12 символов, латинские буквы в разных регистрах, цифра и специальный символ ASCII.
+          example: DemoPass1!
+    RegistrationResponse:
+      type: object
+      required: [item]
+      properties:
+        item:
+          type: object
+          required: [id, username, status]
+          properties:
+            id:
+              type: integer
+              description: Уникальный идентификатор пользователя
+            username:
+              type: string
+            status:
+              type: string
+              enum: [active, inactive]
+              default: active
+    ValidationIssue:
+      type: object
+      required: [message, path, code]
+      properties:
+        message:
+          type: string
+        path:
+          type: string
+          description: Поле, в котором возникла ошибка
+        code:
+          type: string
+          description: 'Коды, указанные в ТЗ: 1 — не заполнено обязательное поле; 2 — неуникальный логин; 3 — не заполнено ни одно поле. Коды прочих ошибок не определены.'
+    RegistrationError:
+      type: object
+      required: [error, code, message]
+      properties:
+        error:
+          type: string
+          description: В JSON-примере ТЗ — validation unsuccessful; в пояснении — «Неуспешная попытка создания аккаунта».
+          example: validation unsuccessful
+        code:
+          type: integer
+          enum: [400]
+        message:
+          type: array
+          items:
+            $ref: '#/components/schemas/ValidationIssue'
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+          minLength: 3
+          maxLength: 20
+          pattern: '^[A-Za-z0-9]{3,20}$'
+          example: demo60
+        password:
+          type: string
+          format: password
+          minLength: 1
+          writeOnly: true
+          description: Обязательное непустое поле при входе; ограничения 8–12 относятся к регистрации.
+          example: DemoPass1!
+    LoginResponse:
+      type: object
+      required: [id, username, token, roles]
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        token:
+          type: string
+          description: Токен для передачи в X-Auth-Token
+        roles:
+          type: array
+          items:
+            type: string
+            enum: [R_USER]
+          example: [R_USER]
+    MissingCredentialsError:
+      type: object
+      required: [error, code, message]
+      properties:
+        error:
+          type: string
+          enum: [critical]
+        code:
+          type: integer
+          enum: [400]
+        message:
+          type: string
+          description: Сообщение о том, какой из ключей password или username не предоставлен.
+    InvalidCredentialsError:
+      type: object
+      required: [error, code, message]
+      properties:
+        error:
+          type: string
+          enum: [Invalid credentials.]
+        code:
+          type: integer
+          enum: [401]
+        message:
+          type: string
+          enum: ['']
+    CreatePostRequest:
+      type: object
+      required: [title, description, content]
+      properties:
+        image:
+          type: string
+          format: binary
+          description: Необязательный файл PNG, JPG, JPEG размером не более 2 МБ. Проверка размера выполняется сервером/клиентом.
+        title:
+          type: string
+          minLength: 1
+          maxLength: 40
+          example: Первый пост
+        description:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: Описание первого поста
+        content:
+          type: string
+          minLength: 1
+          maxLength: 1000
+          example: Текст публикации.
+    MainImage:
+      type: object
+      nullable: true
+      description: Информация об изображении. Значение null при отсутствии фото — техническое допущение.
+      required: [id, cdnUrl]
+      properties:
+        id:
+          type: integer
+        cdnUrl:
+          type: string
+          description: Ссылка на изображение
+    Post:
+      type: object
+      required: [id, title, description, content, authorId, mainImage, createdAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+          maxLength: 40
+        description:
+          type: string
+          maxLength: 100
+        content:
+          type: string
+          maxLength: 1000
+        authorId:
+          type: integer
+          description: Идентификатор пользователя-автора
+        mainImage:
+          $ref: '#/components/schemas/MainImage'
+        createdAt:
+          type: string
+          description: Дата создания поста; точный формат ТЗ не задаёт.
+          example: '2026-12-20T12:00:00Z'
+    CreatePostResponse:
+      type: object
+      required: [item]
+      properties:
+        item:
+          $ref: '#/components/schemas/Post'
+    CreatePostError:
+      type: object
+      description: ТЗ определяет HTTP 400 и message, но не задаёт остальные поля тела ответа.
+      required: [message]
+      properties:
+        message:
+          type: string
+          example: 'Невозможно создать пост, заполните поля'
+    ForbiddenError:
+      type: object
+      required: [error, code, message]
+      properties:
+        error:
+          type: string
+          enum: [Необходимо авторизоваться]
+        code:
+          type: integer
+          enum: [403]
+        message:
+          type: string
+          enum: [No API token provided or is not valid]
+    PostNotFoundError:
+      type: object
+      required: [error, code, message]
+      properties:
+        error:
+          type: string
+          enum: [critical]
+        code:
+          type: integer
+          enum: [404]
+        message:
+          type: string
+          enum: [Такого поста не существует]

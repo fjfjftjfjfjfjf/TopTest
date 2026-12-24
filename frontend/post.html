@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TopTest — Пост</title>
+  <link rel="stylesheet" href="/frontend/theme.css">
+  <link rel="stylesheet" href="/frontend/post.css">
+  <script defer src="/frontend/session.js"></script>
+  <script defer src="/frontend/post.js"></script>
+</head>
+<body>
+  <header class="page-header">
+    <div><p class="brand">TopTest</p><h1 class="page-name">Пост</h1></div>
+    <a class="back-button button" href="/blog">Назад</a>
+  </header>
+  <main class="detail">
+    <p id="post-status" class="message" role="status">Загрузка…</p>
+    <article id="post-card" class="panel detail-card" hidden>
+      <h2 class="post-title" id="post-title"></h2>
+      <div class="photo" id="post-photo"><span class="photo-placeholder">НЕТ ФОТО</span></div>
+      <time class="post-date" id="post-date"></time>
+      <p class="post-content" id="post-content"></p>
+    </article>
+  </main>
+</body>
+</html>

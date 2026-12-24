@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TopTest — Регистрация</title>
+  <link rel="stylesheet" href="/frontend/registration.css">
+  <script defer src="/frontend/registration.js"></script>
+</head>
+<body>
+  <main class="registration">
+    <h1>Регистрация</h1>
+    <section class="registration-card">
+      <a class="light-button login-link" href="/login">Вход</a>
+      <form id="registration-form" enctype="multipart/form-data" novalidate>
+        <div class="avatar-field">
+          <label class="avatar-label" for="image">
+            <span class="avatar-preview"><img id="avatar-preview" alt="" hidden></span>
+            <span class="avatar-caption"><span class="avatar-name">New Avatar</span><span class="avatar-optional">(необязательное)</span></span>
+          </label>
+          <input class="visually-hidden" type="file" id="image" name="image" accept="image/*" aria-label="New Avatar (необязательное)" aria-describedby="image-error">
+          <p class="field-error" id="image-error" aria-live="polite"></p>
+        </div>
+
+        <div class="field">
+          <label for="firstName">First Name</label>
+          <input id="firstName" name="firstName" type="text" autocomplete="given-name" required aria-describedby="firstName-error">
+          <p class="field-error" id="firstName-error" aria-live="polite"></p>
+        </div>
+        <div class="field">
+          <label for="lastName">Last Name</label>
+          <input id="lastName" name="lastName" type="text" autocomplete="family-name" required aria-describedby="lastName-error">
+          <p class="field-error" id="lastName-error" aria-live="polite"></p>
+        </div>
+        <div class="field">
+          <label for="username">Login</label>
+          <input id="username" name="username" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" required aria-describedby="username-error">
+          <p class="field-error" id="username-error" aria-live="polite"></p>
+        </div>
+        <div class="field">
+          <label for="phone">Phone</label>
+          <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required aria-describedby="phone-error">
+          <p class="field-error" id="phone-error" aria-live="polite"></p>
+        </div>
+        <div class="field">
+          <label for="birthDay">BirthDay</label>
+          <input id="birthDay" name="birthDay" type="date" autocomplete="bday" required aria-describedby="birthDay-error">
+          <p class="field-error" id="birthDay-error" aria-live="polite"></p>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="new-password" required aria-describedby="password-error">
+          <p class="field-error" id="password-error" aria-live="polite"></p>
+        </div>
+        <button class="light-button register-button" id="register-button" type="submit">Зарегистрироваться</button>
+        <p id="form-message" role="status" aria-live="polite" hidden></p>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
