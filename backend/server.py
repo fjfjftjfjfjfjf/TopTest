@@ -1,6 +1,7 @@
 from contextlib import closing
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import re
 
 from database import connect, init_db
 from registration import register
@@ -17,12 +18,22 @@ SPEC = ROOT / "docs" / "swagger" / "openapi.yaml"
 
 # Страницы и ресурсы Frontend. Разрешены только перечисленные маршруты.
 FRONTEND = ROOT / "frontend"
+# Все пять страниц, без произвольного доступа к файловой системе.
 FRONTEND_FILES = {
     "/registration": ("registration.html", "text/html; charset=utf-8"),
     "/registration/": ("registration.html", "text/html; charset=utf-8"),
-    "/frontend/registration.css": ("registration.css", "text/css; charset=utf-8"),
-    "/frontend/registration.js": ("registration.js", "text/javascript; charset=utf-8"),
+    "/login": ("login.html", "text/html; charset=utf-8"),
+    "/login/": ("login.html", "text/html; charset=utf-8"),
+    "/blog": ("feed.html", "text/html; charset=utf-8"),
+    "/blog/": ("feed.html", "text/html; charset=utf-8"),
+    "/createPost": ("create-post.html", "text/html; charset=utf-8"),
+    "/createPost/": ("create-post.html", "text/html; charset=utf-8"),
 }
+for name in ("registration", "login", "feed", "create-post", "post"):
+    FRONTEND_FILES[f"/frontend/{name}.css"] = (f"{name}.css", "text/css; charset=utf-8")
+    FRONTEND_FILES[f"/frontend/{name}.js"] = (f"{name}.js", "text/javascript; charset=utf-8")
+FRONTEND_FILES["/frontend/theme.css"] = ("theme.css", "text/css; charset=utf-8")
+FRONTEND_FILES["/frontend/session.js"] = ("session.js", "text/javascript; charset=utf-8")
 
 
 
@@ -114,8 +125,11 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split("?", 1)[0]
 
         # Страницы и статические файлы Frontend
-        if path in FRONTEND_FILES:
-            filename, mime = FRONTEND_FILES[path]
+        page = FRONTEND_FILES.get(path)
+        if re.fullmatch(r"/posts/[0-9]{1,19}/?", path):
+            page = ("post.html", "text/html; charset=utf-8")
+        if page:
+            filename, mime = page
             file = FRONTEND / filename
             if not file.is_file():
                 return self.send_error(404)
@@ -232,7 +246,10 @@ if __name__ == "__main__":
 
         print("Сервер TopTest успешно запущен")
         print()
-        print("Главная страница:")
+        print("Вход в приложение:")
+        print("http://127.0.0.1:8000/login")
+        print()
+        print("Проверка сервера:")
         print("http://127.0.0.1:8000/")
         print()
         print("Регистрация:")
