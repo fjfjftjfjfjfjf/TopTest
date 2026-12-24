@@ -12,13 +12,9 @@ info:
     * Регистрация и создание поста используют multipart/form-data, вход — application/json.
     * Если изображение поста отсутствует, mainImage имеет значение null.
     * Для списка постов используется та же проверка токена и ошибка 403, что и для остальных защищённых методов.
-    * Адрес сервера не предоставлен; example.invalid — заглушка, запросы к ней не выполняются.
 servers:
-  # Added by API Auto Mocking Plugin
-  - description: SwaggerHub API Auto Mocking
-    url: https://virtserver.swaggerhub.com/gergergreggrege/TopTest/1.0.0
-  - url: https://example.invalid
-    description: Заменить реальным адресом сервера TopTest после его предоставления.
+  - url: /
+    description: Локальный сервер TopTest
 tags:
   - name: Пользователи
     description: Регистрация и авторизация
@@ -51,7 +47,7 @@ paths:
               example:
                 item:
                   id: 1
-                  username: demouser
+                  username: demo60
                   status: active
         '400':
           description: Ошибка валидации при создании аккаунта
@@ -75,7 +71,7 @@ paths:
                     error: validation unsuccessful
                     code: 400
                     message:
-                      - message: 'Предоставленное имя пользователя "demouser" не является уникальным'
+                      - message: 'Предоставленное имя пользователя "demo60" не является уникальным'
                         path: username
                         code: '2'
                 emptyForm:
@@ -105,7 +101,7 @@ paths:
             schema:
               $ref: '#/components/schemas/LoginRequest'
             example:
-              username: demouser
+              username: demo60
               password: DemoPass1!
       responses:
         '200':
@@ -116,7 +112,7 @@ paths:
                 $ref: '#/components/schemas/LoginResponse'
               example:
                 id: 1
-                username: demouser
+                username: demo60
                 token: example-token
                 roles: [R_USER]
         '400':
@@ -188,7 +184,7 @@ paths:
                       authorId: 1
                       mainImage:
                         id: 5
-                        cdnUrl: https://example.invalid/images/5.jpg
+                        cdnUrl: /uploads/0123456789abcdef0123456789abcdef.jpg
                       createdAt: '2026-12-20T12:00:00Z'
                 withoutImage:
                   summary: Пост без фотографии
@@ -202,7 +198,7 @@ paths:
                       mainImage: null
                       createdAt: '2026-12-20T12:10:00Z'
         '400':
-          description: Не переданы необходимые параметры
+          description: Ошибка проверки полей или изображения
           content:
             application/json:
               schema:
@@ -248,7 +244,7 @@ paths:
                       authorId: 1
                       mainImage:
                         id: 5
-                        cdnUrl: https://example.invalid/images/5.jpg
+                        cdnUrl: /uploads/0123456789abcdef0123456789abcdef.jpg
                       createdAt: '2026-12-20T12:00:00Z'
                 emptyList:
                   summary: Нет постов
@@ -270,7 +266,7 @@ paths:
           description: Уникальный идентификатор поста
           schema:
             type: integer
-          example: 10
+          example: 2
       responses:
         '200':
           description: Пост получен
@@ -286,7 +282,7 @@ paths:
                 authorId: 1
                 mainImage:
                   id: 5
-                  cdnUrl: https://example.invalid/images/5.jpg
+                  cdnUrl: /uploads/0123456789abcdef0123456789abcdef.jpg
                 createdAt: '2026-12-20T12:00:00Z'
         '403':
           $ref: '#/components/responses/Forbidden'
@@ -306,7 +302,7 @@ components:
       type: apiKey
       in: header
       name: X-Auth-Token
-      description: Токен из успешного ответа POST /api/login; передаётся без префикса Bearer.
+      description: Передайте токен из успешного ответа POST /api/login без префикса Bearer.
   responses:
     Forbidden:
       description: Отсутствует или невалиден токен
@@ -342,14 +338,14 @@ components:
           minLength: 3
           maxLength: 20
           description: Уникальный логин. Для входа ТЗ допускает только латиницу и цифры; отдельное требование к алфавиту при регистрации не сформулировано.
-          example: demouser
+          example: demo60
         phone:
           type: string
           minLength: 12
           maxLength: 12
           pattern: '^\+[0-9]{11}$'
           description: Уникальный телефон из 12 символов, включая + в начале.
-          example: '+79990000001'
+          example: '+79990000060'
         birthDay:
           type: string
           format: date
@@ -417,7 +413,7 @@ components:
           minLength: 3
           maxLength: 20
           pattern: '^[A-Za-z0-9]{3,20}$'
-          example: demouser
+          example: demo60
         password:
           type: string
           format: password
@@ -539,7 +535,7 @@ components:
       properties:
         message:
           type: string
-          enum: ['Невозможно создать пост, заполните поля']
+          example: 'Невозможно создать пост, заполните поля'
     ForbiddenError:
       type: object
       required: [error, code, message]
