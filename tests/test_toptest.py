@@ -81,7 +81,7 @@ class ValidationTests(unittest.TestCase):
         for value in ("Abcde1!x", "Abcdefghij1!"):
             with self.subTest(length=len(value)):
                 self.assertEqual(self.errors(password=value), [])
-        for value in ("Abcd1!x", "Abcdefghijk1!", "abcdef1!", "ABCDEF1!", "Abcdefg!", "Abcdefg1"):
+        for value in ("Abcd1!x", "Abcdefghijk1!", "abcdef1!", "ABCDEF1!", "Abcdefg!", "Abcdefg1", "Abcdef1Я"):
             with self.subTest(case=value):
                 self.assertEqual([e["path"] for e in self.errors(password=value)], ["password"])
 
